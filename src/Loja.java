@@ -22,6 +22,14 @@ public class Loja {
         exibirBoasVindas();
 
         // Listar produtos (ID - Nome - Preço)
+
+        // Testando record local;
+        List<ProdutoExibicao> produtosExibicao = this.catalogo.listarProdutos().stream()
+                        .map(p -> new ProdutoExibicao(p.id(), p.nome(), p.preco()))
+                        .toList();
+
+        produtosExibicao.forEach(System.out::println);
+
         // Solicitar ao usuário escolher um produto (ID);
         // Solicitar ao usuário definir a quantidade;
         // Gera ItemDeVenda a partir dos dados do produto e adiciona ao Carrinho;
