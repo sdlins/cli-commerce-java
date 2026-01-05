@@ -42,4 +42,15 @@ public class CatalogoFake {
                     40.0,
                     BigDecimal.valueOf(5850.0))
             );
+
+    public List<Produto> listarProdutos() {
+        return this.produtos;
+    }
+
+    public Produto getProduto(Long id) {
+        return this.listarProdutos().stream()
+                .filter(p -> p.id().equals(id))
+                .findAny()
+                .orElseThrow(() -> new RuntimeException("Produto " + id + " não encontrado!"));
+    }
 }
