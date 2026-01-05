@@ -1,15 +1,13 @@
+import dto.ProdutoExibicaoDTO;
 import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 public class Loja {
     private String cep;
     private CarrinhoDeComprasI carrinho;
-    private CatalogoDeProdutosI catalogo;
-
-    private record ProdutoExibicao(Long id, String nome, BigDecimal preco){};
+    private final CatalogoDeProdutosI catalogo;
 
     public Loja(CatalogoDeProdutosI catalogo) {
 //        CarrinhoDeComprasI carrinho,
@@ -22,10 +20,9 @@ public class Loja {
         exibirBoasVindas();
 
         // Listar produtos (ID - Nome - Preço)
-
         // Testando record local;
-        List<ProdutoExibicao> produtosExibicao = this.catalogo.listarProdutos().stream()
-                        .map(p -> new ProdutoExibicao(p.id(), p.nome(), p.preco()))
+        List<ProdutoExibicaoDTO> produtosExibicao = this.catalogo.listarProdutos().stream()
+                        .map(p -> new ProdutoExibicaoDTO(p.id(), p.nome(), p.preco()))
                         .toList();
 
         produtosExibicao.forEach(System.out::println);
