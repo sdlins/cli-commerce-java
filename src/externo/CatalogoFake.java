@@ -7,7 +7,7 @@ import java.util.List;
 
 public class CatalogoFake {
 
-    public final List<Produto> produtos = List.of(
+    private final List<Produto> produtos = List.of(
             new Produto(1L,
                     "Smart TV 50\" 4K Samsung 50U8600F Crystal HDR Tizen Alexa e Xbox Gaming",
                     """
