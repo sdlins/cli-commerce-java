@@ -1,15 +1,19 @@
 import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 public class Loja {
     private String cep;
     private CarrinhoDeComprasI carrinho;
     private CatalogoDeProdutosI catalogo;
 
-    public Loja() {}
+    private record ProdutoExibicao(Long id, String nome, BigDecimal preco){};
 
-    public Loja(CarrinhoDeComprasI carrinho, CatalogoDeProdutosI catalogo) {
-        this.carrinho = carrinho;
+    public Loja(CatalogoDeProdutosI catalogo) {
+//        CarrinhoDeComprasI carrinho,
+//        this.carrinho = carrinho;
         this.catalogo = catalogo;
     }
 
