@@ -1,4 +1,7 @@
 import dto.ProdutoExibicaoDTO;
+import entity.Produto;
+import exception.FechamentoSolicitadoException;
+import exception.ProdutoNaoEncontradoException;
 import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
 
@@ -22,77 +25,36 @@ public class Loja {
 
         try (Scanner scanner = new Scanner(System.in)) {
             String inputDoUsuario = "";
-            Long idDoProduto = 0L;
+            Produto produto = null;
             Integer quantidade = 0;
 
-            do {
-                // Listar produtos (ID - Nome - Preço)
-                List<ProdutoExibicaoDTO> produtosExibicao = this.catalogo.listarProdutos().stream()
-                        .map(p -> new ProdutoExibicaoDTO(p.id(), p.nome(), p.preco()))
-                        .toList();
+            while (true) {
+                listarProdutosDoCatalogo();
 
-                System.out.println();
-                System.out.println("##### LISTA DE PRODUTOS ############################################################");
-
-                System.out.println();
-                produtosExibicao.forEach(System.out::println);
+                System.out.println("\uD83D\uDED2 Digite a informação solicitada ou FECHAR para concluir a compra.");
                 System.out.println();
 
-                System.out.println("####################################################################################");
-                System.out.println();
+                try {
+                    produto = obterProduto(scanner);
+                    quantidade = capturarQuantidade(scanner);
 
-                System.out.println("Digite a informação solicitada ou FECHAR para concluir a compra.");
-                System.out.println();
-
-                while (true) {
-                    System.out.print("Digite o ID do produto: ");
-                    inputDoUsuario = scanner.nextLine();
-
-                    if (inputDoUsuario.equalsIgnoreCase("fechar")) {
-                        tratarFechamento();
-                        return;
-                    }
-
-                    try {
-                        idDoProduto = Long.valueOf(inputDoUsuario);
-
-                        if (catalogo.getProduto(idDoProduto) == null) {
-                            throw new RuntimeException("Produto não encontrado no catálogo!");
-                        }
-
-                        break;
-                    } catch (NumberFormatException e) {
-                        System.out.println("ID inválido!");
-                    } catch (RuntimeException e) {
-                        System.out.println("Erro: " + e.getMessage());
-                    }
+                } catch (FechamentoSolicitadoException e) {
+                    tratarFechamento();
+                    break;
                 }
 
-                while (true) {
-                    System.out.print("Digite a QUANTIDADE desejada (negativo para remover): ");
-                    inputDoUsuario = scanner.nextLine();
-
-                    if (inputDoUsuario.equalsIgnoreCase("fechar")) {
-                        tratarFechamento();
-                        return;
-                    }
-
-                    try {
-                        quantidade = Integer.valueOf(inputDoUsuario);
-                        break;
-                    } catch (NumberFormatException e) {
-                        System.out.println("Quantidade inválida!");
-                    }
-                }
-
-                if (!idDoProduto.equals(0) && !quantidade.equals(0)) {
+                if (produto != null && quantidade > 0) {
                     System.out.println();
-                    System.out.println("Você escolheu o Produto " + idDoProduto + " | Quantidade: " + quantidade);
+                    System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
+                    System.out.println("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PRODUTO ADICIONADO COM SUCESSO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89");
+                    System.out.printf("✅ Você adicionou %d unidade(s) do produto '%d | %s'.", quantidade, produto.id(), produto.nome());
+                    System.out.println();
+                    System.out.println();
+                    System.out.println("\uD83D\uDC49 Escolha o próximo produto...");
                 } else {
-                    System.out.println("Há informações inválidas. Tente novamente!");
+                    System.out.println("\uD83D\uDFE5 Há informações inválidas. Tente novamente!");
                 }
-
-            } while (!inputDoUsuario.equals("fechar"));
+            }
         }
 
         // Gera ItemDeVenda a partir dos dados do produto e adiciona ao Carrinho;
@@ -102,6 +64,77 @@ public class Loja {
 
         // Instanciar VendaService e repassar o Carrinho;
         // Solicitar fechamento da venda;
+    }
+
+    private Produto obterProduto(Scanner scanner) {
+        Long idDoProduto;
+        String inputDoUsuario;
+        Produto produto;
+        while (true) {
+            System.out.print("Digite o ID do produto: ");
+            inputDoUsuario = scanner.nextLine();
+
+            if (inputDoUsuario.equalsIgnoreCase("fechar")) {
+                throw new FechamentoSolicitadoException();
+            }
+
+            try {
+                idDoProduto = Long.valueOf(inputDoUsuario);
+
+                try {
+                    produto = catalogo.getProduto(idDoProduto);
+                } catch (RuntimeException e) {
+                    // converte exception
+                    throw new ProdutoNaoEncontradoException();
+                }
+                break;
+
+            } catch (NumberFormatException e) {
+                System.out.println("ID inválido!");
+
+            } catch (ProdutoNaoEncontradoException e) {
+                System.out.println("Erro: " + e.getMessage());
+            }
+        }
+
+        return produto;
+    }
+
+    private Integer capturarQuantidade(Scanner scanner) {
+        String inputDoUsuario = "";
+        Integer quantidade = 0;
+
+        while (true) {
+            System.out.print("Digite a QUANTIDADE desejada (negativo para remover): ");
+            inputDoUsuario = scanner.nextLine();
+
+            if (inputDoUsuario.equalsIgnoreCase("fechar")) {
+                throw new FechamentoSolicitadoException();
+            }
+
+            try {
+                return Integer.valueOf(inputDoUsuario);
+            } catch (NumberFormatException e) {
+                System.out.println("Quantidade inválida!");
+            }
+        }
+    }
+
+    private void listarProdutosDoCatalogo() {
+        // Listar produtos (ID - Nome - Preço)
+        List<ProdutoExibicaoDTO> produtosExibicao = this.catalogo.listarProdutos().stream()
+                .map(p -> new ProdutoExibicaoDTO(p.id(), p.nome(), p.preco()))
+                .toList();
+
+        System.out.println();
+        System.out.println("##### LISTA DE PRODUTOS ############################################################");
+
+        System.out.println();
+        produtosExibicao.forEach(System.out::println);
+        System.out.println();
+
+        System.out.println("####################################################################################");
+        System.out.println();
     }
 
     private void exibirBoasVindas() {
@@ -143,5 +176,6 @@ public class Loja {
     private void tratarFechamento() {
         System.out.println("Encerrando o CLI-COMMERCE!");
         System.out.println("Agradecemos a preferência!");
+        System.exit(0);
     }
 }
