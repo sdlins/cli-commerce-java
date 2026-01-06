@@ -3,6 +3,7 @@ import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
 
 import java.util.List;
+import java.util.Scanner;
 
 public class Loja {
     private String cep;
@@ -19,16 +20,81 @@ public class Loja {
         // Boas-vindas;
         exibirBoasVindas();
 
-        // Listar produtos (ID - Nome - Preço)
-        // Testando record local;
-        List<ProdutoExibicaoDTO> produtosExibicao = this.catalogo.listarProdutos().stream()
+        try (Scanner scanner = new Scanner(System.in)) {
+            String inputDoUsuario = "";
+            Long idDoProduto = 0L;
+            Integer quantidade = 0;
+
+            do {
+                // Listar produtos (ID - Nome - Preço)
+                List<ProdutoExibicaoDTO> produtosExibicao = this.catalogo.listarProdutos().stream()
                         .map(p -> new ProdutoExibicaoDTO(p.id(), p.nome(), p.preco()))
                         .toList();
 
-        produtosExibicao.forEach(System.out::println);
+                System.out.println();
+                System.out.println("##### LISTA DE PRODUTOS ############################################################");
 
-        // Solicitar ao usuário escolher um produto (ID);
-        // Solicitar ao usuário definir a quantidade;
+                System.out.println();
+                produtosExibicao.forEach(System.out::println);
+                System.out.println();
+
+                System.out.println("####################################################################################");
+                System.out.println();
+
+                System.out.println("Digite a informação solicitada ou FECHAR para concluir a compra.");
+                System.out.println();
+
+                while (true) {
+                    System.out.print("Digite o ID do produto: ");
+                    inputDoUsuario = scanner.nextLine();
+
+                    if (inputDoUsuario.equalsIgnoreCase("fechar")) {
+                        tratarFechamento();
+                        return;
+                    }
+
+                    try {
+                        idDoProduto = Long.valueOf(inputDoUsuario);
+
+                        if (catalogo.getProduto(idDoProduto) == null) {
+                            throw new RuntimeException("Produto não encontrado no catálogo!");
+                        }
+
+                        break;
+                    } catch (NumberFormatException e) {
+                        System.out.println("ID inválido!");
+                    } catch (RuntimeException e) {
+                        System.out.println("Erro: " + e.getMessage());
+                    }
+                }
+
+                while (true) {
+                    System.out.print("Digite a QUANTIDADE desejada (negativo para remover): ");
+                    inputDoUsuario = scanner.nextLine();
+
+                    if (inputDoUsuario.equalsIgnoreCase("fechar")) {
+                        tratarFechamento();
+                        return;
+                    }
+
+                    try {
+                        quantidade = Integer.valueOf(inputDoUsuario);
+                        break;
+                    } catch (NumberFormatException e) {
+                        System.out.println("Quantidade inválida!");
+                    }
+                }
+
+                if (!idDoProduto.equals(0) && !quantidade.equals(0)) {
+                    System.out.println();
+                    System.out.println("Você escolheu o Produto " + idDoProduto + " | Quantidade: " + quantidade);
+                } else {
+                    System.out.println("Há informações inválidas. Tente novamente!");
+                }
+
+            } while (!inputDoUsuario.equals("fechar"));
+        }
+
         // Gera ItemDeVenda a partir dos dados do produto e adiciona ao Carrinho;
         // Repetir até o usuário informar que terminou;
 
@@ -38,7 +104,7 @@ public class Loja {
         // Solicitar fechamento da venda;
     }
 
-    private static void exibirBoasVindas() {
+    private void exibirBoasVindas() {
         String mensagem = """
                 
                 BEM-VINDO AO
@@ -72,5 +138,10 @@ public class Loja {
                 
                 """;
         System.out.println(mensagem);
+    }
+
+    private void tratarFechamento() {
+        System.out.println("Encerrando o CLI-COMMERCE!");
+        System.out.println("Agradecemos a preferência!");
     }
 }
