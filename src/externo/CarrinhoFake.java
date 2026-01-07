@@ -19,7 +19,11 @@ public class CarrinhoFake {
             throw new RuntimeException("ItemDeVenda nulo!");
         }
 
-        if (quantidade <= 0) {
+        if (quantidade == 0) {
+            return;
+        }
+
+        if (quantidade < 0) {
             this.removerItem(item, Math.abs(quantidade));
             return;
         }
@@ -42,6 +46,10 @@ public class CarrinhoFake {
             }
 
             int novaQuantidade = linhaAtual.quantidade() - quantidade;
+            if (novaQuantidade < 1) {
+                return null;
+            }
+
             BigDecimal novoPreco = item.preco().multiply(BigDecimal.valueOf(novaQuantidade));
             return new LinhaCarrinho(item, novaQuantidade, novoPreco);
         });

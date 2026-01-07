@@ -26,6 +26,11 @@ public class Loja {
         selecionarProdutos();
 
         System.out.println("Conteúdo do seu carrinho:");
+
+        if (carrinho.listarItens().isEmpty()) {
+            System.out.println("Seu carrinho está vazio!");
+        }
+
         carrinho.listarItens().forEach((id, linha) -> {
             System.out.printf("(%d) %s - %d unid. - Valor Total: %.2f%n", linha.itemDeVenda().id(), linha.itemDeVenda().nome(), linha.quantidade(), linha.valor());
         });
