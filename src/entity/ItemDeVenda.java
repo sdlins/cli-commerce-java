@@ -8,7 +8,6 @@ public record ItemDeVenda(
         String descricao,
         Double peso,
         Volume volume,
-        BigDecimal preco,
-        Integer quantidade
+        BigDecimal preco
 ) {
 }

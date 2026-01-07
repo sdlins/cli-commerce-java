@@ -1,3 +1,4 @@
+import adapter.CarrinhoFakeAdapter;
 import adapter.CatalogoFakeAdapter;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
@@ -5,8 +6,9 @@ import adapter.CatalogoFakeAdapter;
 public class Main {
     public static void main(String[] args) {
         CatalogoFakeAdapter catalogoFakeAdapter = new CatalogoFakeAdapter();
-        Loja loja = new Loja(catalogoFakeAdapter);
+        CarrinhoFakeAdapter carrinhoFakeAdapter = new CarrinhoFakeAdapter();
 
+        Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter);
         loja.executar();
     }
 }

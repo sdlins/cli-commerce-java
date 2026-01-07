@@ -1,5 +1,8 @@
 import dto.ProdutoExibicaoDTO;
+import entity.ItemDeVenda;
+import entity.Medida;
 import entity.Produto;
+import entity.Volume;
 import exception.FechamentoSolicitadoException;
 import exception.ProdutoNaoEncontradoException;
 import interfaces.CarrinhoDeComprasI;
@@ -13,16 +16,27 @@ public class Loja {
     private CarrinhoDeComprasI carrinho;
     private final CatalogoDeProdutosI catalogo;
 
-    public Loja(CatalogoDeProdutosI catalogo) {
-//        CarrinhoDeComprasI carrinho,
-//        this.carrinho = carrinho;
+    public Loja(CatalogoDeProdutosI catalogo, CarrinhoDeComprasI carrinho) {
+        this.carrinho = carrinho;
         this.catalogo = catalogo;
     }
 
     public void executar() {
-        // Boas-vindas;
         exibirBoasVindas();
+        selecionarProdutos();
 
+        System.out.println("Conteúdo do seu carrinho:");
+        carrinho.listarItens().forEach((id, linha) -> {
+            System.out.printf("(%d) %s - %d unid. - Valor Total: %.2f%n", linha.itemDeVenda().id(), linha.itemDeVenda().nome(), linha.quantidade(), linha.valor());
+        });
+
+        // Solicitar CEP da entrega;
+
+        // Instanciar VendaService e repassar o Carrinho;
+        // Solicitar fechamento da venda;
+    }
+
+    private void selecionarProdutos() {
         try (Scanner scanner = new Scanner(System.in)) {
             String inputDoUsuario = "";
             Produto produto = null;
@@ -43,7 +57,12 @@ public class Loja {
                     break;
                 }
 
-                if (produto != null && quantidade > 0) {
+                if (produto != null) {
+
+                    Volume volume = new Volume(produto.altura(), produto.largura(), produto.profundidade(), Medida.CENTIMETRO);
+                    ItemDeVenda itemDeVenda = new ItemDeVenda(produto.id(), produto.nome(), produto.descricao(), produto.peso(), volume, produto.preco());
+                    carrinho.adicionarItem(itemDeVenda, quantidade);
+
                     System.out.println();
                     System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
                     System.out.println("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PRODUTO ADICIONADO COM SUCESSO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89");
@@ -56,14 +75,6 @@ public class Loja {
                 }
             }
         }
-
-        // Gera ItemDeVenda a partir dos dados do produto e adiciona ao Carrinho;
-        // Repetir até o usuário informar que terminou;
-
-        // Solicitar CEP da entrega;
-
-        // Instanciar VendaService e repassar o Carrinho;
-        // Solicitar fechamento da venda;
     }
 
     private Produto obterProduto(Scanner scanner) {
@@ -176,6 +187,6 @@ public class Loja {
     private void tratarFechamento() {
         System.out.println("Encerrando o CLI-COMMERCE!");
         System.out.println("Agradecemos a preferência!");
-        System.exit(0);
+        // System.exit(0);
     }
 }
