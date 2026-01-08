@@ -76,8 +76,8 @@ public class Loja {
 
                     System.out.println();
                     System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
-                    this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PRODUTO ADICIONADO COM SUCESSO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
-                    System.out.printf("✅ Você adicionou %d unidade(s) do produto '%d | %s'.", quantidade, produto.id(), produto.nome());
+                    this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 OPERAÇÃO REALIZADA! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
+                    System.out.printf("✅ Você " + ( quantidade > 0 ? "adicionou" : "removeu" ) + " %d unidade(s) do produto '%d | %s'.", Math.abs(quantidade), produto.id(), produto.nome());
                     System.out.println();
                     System.out.println();
 
