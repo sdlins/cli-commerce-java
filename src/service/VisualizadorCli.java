@@ -112,7 +112,7 @@ public class VisualizadorCli {
         this.pausar(1500);
     }
 
-    public void imprimir(Object conteudo) {
+    public void exibir(Object conteudo) {
         System.out.println(conteudo);
     }
 

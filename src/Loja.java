@@ -36,27 +36,31 @@ public class Loja {
         this.visualizadorCli.exibirBoasVindas();
 
         try (Scanner scanner = new Scanner(System.in)) {
-            this.selecionarProdutos(scanner);
+            fluxoDeVendaDeProdutos(scanner);
+        }
+    }
 
-            List<LinhaCarrinho> linhasCarrinho = this.carrinho.listarItens().values().stream().toList();
-            this.visualizadorCli.visualizarCarrinho(linhasCarrinho, this.carrinho.valorTotal());
+    private void fluxoDeVendaDeProdutos(Scanner scanner) {
+        this.selecionarProdutos(scanner);
 
-            while (true) {
-                System.out.println("Informe o CEP desejado para a entrega dos produtos:");
-                String cepDaEntrega = scanner.nextLine();
+        List<LinhaCarrinho> linhasCarrinho = this.carrinho.listarItens().values().stream().toList();
+        this.visualizadorCli.visualizarCarrinho(linhasCarrinho, this.carrinho.valorTotal());
 
-                if (!this.calculadorDeFrete.validarCep(cepDaEntrega)) {
-                    System.out.println("CEP Inválido!");
-                    this.visualizadorCli.pausar(1000);
-                    continue;
-                }
+        while (true) {
+            this.visualizadorCli.exibir("Informe o CEP desejado para a entrega dos produtos:");
+            String cepDaEntrega = scanner.nextLine();
 
-                System.out.printf("Confirma o CEP %s? (s/n)%n", cepDaEntrega);
-                String confirmacao = scanner.nextLine();
+            if (!this.calculadorDeFrete.validarCep(cepDaEntrega)) {
+                this.visualizadorCli.exibir("CEP Inválido!");
+                this.visualizadorCli.pausar(1000);
+                continue;
+            }
 
-                if (confirmacao.equalsIgnoreCase("s")) {
-                    break;
-                }
+            this.visualizadorCli.exibir("Confirma o CEP %s? (s/n)%n".formatted(cepDaEntrega));
+            String confirmacao = scanner.nextLine();
+
+            if (confirmacao.equalsIgnoreCase("s")) {
+                break;
             }
         }
 
@@ -67,7 +71,16 @@ public class Loja {
                 vendaService.valorTotalCarrinho(),
                 vendaService.valorTotalFrete());
 
-        // Solicitar fechamento da venda;
+        this.visualizadorCli.pausar(2000);
+        this.visualizadorCli.digitar("Encerrar compra? (s/n)");
+        String confirmaEncerramento = scanner.nextLine();
+
+        if (!confirmaEncerramento.equalsIgnoreCase("s")) {
+            this.fluxoDeVendaDeProdutos(scanner);
+            return;
+        }
+
+        this.visualizadorCli.digitar("Verificando Estoque...");
     }
 
     private void selecionarProdutos(Scanner scanner) {
