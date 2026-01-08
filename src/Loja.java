@@ -97,6 +97,7 @@ public class Loja {
         long idDoProduto;
         String inputDoUsuario;
         Produto produto;
+
         while (true) {
             System.out.print("Digite o ID do produto: ");
             inputDoUsuario = scanner.nextLine();
@@ -107,13 +108,8 @@ public class Loja {
 
             try {
                 idDoProduto = Long.parseLong(inputDoUsuario);
-
-                try {
-                    produto = catalogo.getProduto(idDoProduto);
-                } catch (RuntimeException e) {
-                    // converte exception
-                    throw new ProdutoNaoEncontradoException();
-                }
+                produto = catalogo.getProduto(idDoProduto)
+                        .orElseThrow(ProdutoNaoEncontradoException::new);
                 break;
 
             } catch (NumberFormatException e) {

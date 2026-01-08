@@ -5,6 +5,7 @@ import externo.CatalogoFake;
 import interfaces.CatalogoDeProdutosI;
 
 import java.util.List;
+import java.util.Optional;
 
 public class CatalogoFakeAdapter implements CatalogoDeProdutosI {
     CatalogoFake catalogo;
@@ -22,9 +23,8 @@ public class CatalogoFakeAdapter implements CatalogoDeProdutosI {
     }
 
     @Override
-    public Produto getProduto(Long id) {
+    public Optional<Produto> getProduto(Long id) {
         Produto p = this.catalogo.getProduto(id);
-        // Conversão ainda inútil, já que está convertendo de produto pra produto, mas visando facilitar a troca quando chegar o Objeto real;
-        return new Produto(p.id(), p.nome(), p.descricao(), p.peso(), p.largura(), p.altura(), p.profundidade(), p.preco());
+        return Optional.ofNullable(p);
     }
 }
