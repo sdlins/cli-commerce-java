@@ -9,6 +9,10 @@ public class Main {
         CarrinhoFakeAdapter carrinhoFakeAdapter = new CarrinhoFakeAdapter();
 
         Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter);
-        loja.executar();
+        try {
+            loja.executar();
+        } catch (RuntimeException e) {
+            System.out.println("Erro: ocorreu um problema! Detalhes: " + e.getMessage());
+        }
     }
 }

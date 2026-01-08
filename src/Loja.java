@@ -13,7 +13,7 @@ import java.util.Scanner;
 
 public class Loja {
     private String cep;
-    private CarrinhoDeComprasI carrinho;
+    private final CarrinhoDeComprasI carrinho;
     private final CatalogoDeProdutosI catalogo;
 
     public Loja(CatalogoDeProdutosI catalogo, CarrinhoDeComprasI carrinho) {
@@ -24,14 +24,9 @@ public class Loja {
     public void executar() {
         exibirBoasVindas();
         selecionarProdutos();
+        listarConteudoDoCarrinho();
 
-        System.out.println("Conteúdo do seu carrinho:");
-
-        if (carrinho.listarItens().isEmpty()) {
-            System.out.println("Seu carrinho está vazio!");
-        }
-
-        carrinho.listarItens().forEach((id, linha) -> {
+        carrinho.listarItens().forEach((_, linha) -> {
             System.out.printf("(%d) %s - %d unid. - Valor Total: %.2f%n", linha.itemDeVenda().id(), linha.itemDeVenda().nome(), linha.quantidade(), linha.valor());
         });
 
@@ -41,11 +36,18 @@ public class Loja {
         // Solicitar fechamento da venda;
     }
 
+    private void listarConteudoDoCarrinho() {
+        System.out.println("Conteúdo do seu carrinho:");
+
+        if (carrinho.listarItens().isEmpty()) {
+            System.out.println("Seu carrinho está vazio!");
+        }
+    }
+
     private void selecionarProdutos() {
         try (Scanner scanner = new Scanner(System.in)) {
-            String inputDoUsuario = "";
-            Produto produto = null;
-            Integer quantidade = 0;
+            Produto produto;
+            Integer quantidade;
 
             while (true) {
                 listarProdutosDoCatalogo();
@@ -58,8 +60,7 @@ public class Loja {
                     quantidade = capturarQuantidade(scanner);
 
                 } catch (FechamentoSolicitadoException e) {
-                    tratarFechamento();
-                    break;
+                    return;
                 }
 
                 if (produto != null) {
@@ -88,7 +89,7 @@ public class Loja {
     }
 
     private Produto obterProduto(Scanner scanner) {
-        Long idDoProduto;
+        long idDoProduto;
         String inputDoUsuario;
         Produto produto;
         while (true) {
@@ -100,7 +101,7 @@ public class Loja {
             }
 
             try {
-                idDoProduto = Long.valueOf(inputDoUsuario);
+                idDoProduto = Long.parseLong(inputDoUsuario);
 
                 try {
                     produto = catalogo.getProduto(idDoProduto);
@@ -122,8 +123,7 @@ public class Loja {
     }
 
     private Integer capturarQuantidade(Scanner scanner) {
-        String inputDoUsuario = "";
-        Integer quantidade = 0;
+        String inputDoUsuario;
 
         while (true) {
             System.out.print("Digite a QUANTIDADE desejada (negativo para remover): ");
