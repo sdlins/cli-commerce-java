@@ -109,7 +109,7 @@ public class Loja {
             try {
                 idDoProduto = Long.parseLong(inputDoUsuario);
                 produto = catalogo.getProduto(idDoProduto)
-                        .orElseThrow(ProdutoNaoEncontradoException::new);
+                        .orElseThrow(() -> new ProdutoNaoEncontradoException());
                 break;
 
             } catch (NumberFormatException e) {

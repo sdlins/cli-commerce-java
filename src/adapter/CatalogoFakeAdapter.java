@@ -24,7 +24,12 @@ public class CatalogoFakeAdapter implements CatalogoDeProdutosI {
 
     @Override
     public Optional<Produto> getProduto(Long id) {
-        Produto p = this.catalogo.getProduto(id);
+        Produto p;
+        try {
+            p = this.catalogo.getProduto(id);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
         return Optional.ofNullable(p);
     }
 }
