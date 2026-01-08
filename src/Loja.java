@@ -4,15 +4,12 @@ import entity.Produto;
 import entity.Volume;
 import exception.FechamentoSolicitadoException;
 import exception.ProdutoNaoEncontradoException;
-import externo.calculador_de_frete.DadosFrete;
-import externo.calculador_de_frete.LinhaFrete;
 import interfaces.CalculadorDeFreteI;
 import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
+import service.VendaService;
 import service.VisualizadorCli;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
 
 public class Loja {
@@ -56,20 +53,11 @@ public class Loja {
                     break;
                 }
             }
-
-            // converte dados do carrinho para formato esperado no calculador de frete;
-            List<DadosFrete> listaDeDados = this.carrinho.listarItens().values().stream()
-                    .map(linhaCarrinho -> {
-                        ItemDeVenda item = linhaCarrinho.itemDeVenda();
-                        return new DadosFrete(item.id(), item.preco(), item.peso(), item.volume(), linhaCarrinho.quantidade(), cep);
-                    }).toList();
-
-            Map<Long, LinhaFrete> matrizFrete = this.calculadorDeFrete.calcularFrete(listaDeDados);
-
-            this.visualizadorCli.visualizarCarrinho(matrizFrete);
         }
 
-        // Instanciar VendaService e repassar o Carrinho;
+        VendaService vendaService = new VendaService(cep, carrinho, calculadorDeFrete);
+        this.visualizadorCli.visualizarCarrinho(vendaService.calcularFrete());
+
         // Solicitar fechamento da venda;
     }
 
