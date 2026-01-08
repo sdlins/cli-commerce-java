@@ -1,7 +1,7 @@
 package adapter;
 
 import entity.Produto;
-import externo.CatalogoFake;
+import externo.catalogo.CatalogoFake;
 import interfaces.CatalogoDeProdutosI;
 
 import java.util.List;

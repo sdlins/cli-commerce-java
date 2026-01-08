@@ -5,28 +5,65 @@ import entity.Produto;
 import entity.Volume;
 import exception.FechamentoSolicitadoException;
 import exception.ProdutoNaoEncontradoException;
+import externo.calculador_de_frete.DadosFrete;
+import externo.calculador_de_frete.LinhaFrete;
+import interfaces.CalculadorDeFreteI;
 import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class Loja {
     private String cep;
     private final CarrinhoDeComprasI carrinho;
     private final CatalogoDeProdutosI catalogo;
+    private final CalculadorDeFreteI calculadorDeFrete;
 
-    public Loja(CatalogoDeProdutosI catalogo, CarrinhoDeComprasI carrinho) {
+    public Loja(CatalogoDeProdutosI catalogo, CarrinhoDeComprasI carrinho, CalculadorDeFreteI calculadorDeFrete) {
         this.carrinho = carrinho;
         this.catalogo = catalogo;
+        this.calculadorDeFrete = calculadorDeFrete;
     }
 
     public void executar() {
         exibirBoasVindas();
-        selecionarProdutos();
-        visualizarCarrinho();
 
-        // Solicitar CEP da entrega;
+        try (Scanner scanner = new Scanner(System.in)) {
+            selecionarProdutos(scanner);
+            visualizarCarrinho();
+
+            while (true) {
+                System.out.println("Informe o CEP desejado para a entrega dos produtos:");
+                String cepDaEntrega = scanner.nextLine();
+
+                if (!this.calculadorDeFrete.validarCep(cepDaEntrega)) {
+                    System.out.println("CEP Inválido!");
+                    this.pausar(1000);
+                    continue;
+                }
+
+                System.out.printf("Confirma o CEP %s? (s/n)%n", cepDaEntrega);
+                String confirmacao = scanner.nextLine();
+
+                if (confirmacao.equalsIgnoreCase("s")) {
+                    break;
+                }
+            }
+
+            // converte dados do carrinho para formato esperado no calculador de frete;
+            List<DadosFrete> listaDeDados = this.carrinho.listarItens().values().stream()
+                    .map(linhaCarrinho -> {
+                        ItemDeVenda item = linhaCarrinho.itemDeVenda();
+                        return new DadosFrete(item.id(), item.preco(), item.peso(), item.volume(), linhaCarrinho.quantidade(), cep);
+                    }).toList();
+
+            Map<Long, LinhaFrete> matrizFrete = this.calculadorDeFrete.calcularFrete(listaDeDados);
+
+            this.visualizarCarrinho(matrizFrete);
+        }
 
         // Instanciar VendaService e repassar o Carrinho;
         // Solicitar fechamento da venda;
@@ -39,9 +76,12 @@ public class Loja {
             this.digitar("\uD83D\uDEAB Seu carrinho está vazio!\n\n");
         }
 
-        carrinho.listarItens().forEach((_, linha) -> {
-            this.digitar("➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor Total: %.2f%n".formatted(linha.itemDeVenda().id(), linha.itemDeVenda().nome(), linha.quantidade(), linha.itemDeVenda().preco(), linha.valor()));
-        });
+        carrinho.listarItens().forEach((_, linha) -> this.digitar("➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor Total: %.2f %n".formatted(
+                linha.itemDeVenda().id(),
+                linha.itemDeVenda().nome(),
+                linha.quantidade(),
+                linha.itemDeVenda().preco(),
+                linha.valor())));
 
         System.out.println();
         this.digitar("VALOR TOTAL DO CARRINHO: %.2f\n\n".formatted(carrinho.valorTotal()));
@@ -49,46 +89,74 @@ public class Loja {
         this.pausar(1000);
     }
 
-    private void selecionarProdutos() {
-        try (Scanner scanner = new Scanner(System.in)) {
-            Produto produto;
-            Integer quantidade;
+    private void visualizarCarrinho(Map<Long, LinhaFrete> matrizFrete) {
+        this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS [COM FRETE]:\n\n");
 
-            while (true) {
-                listarProdutosDoCatalogo();
+        if (carrinho.listarItens().isEmpty()) {
+            this.digitar("\uD83D\uDEAB Seu carrinho está vazio!\n\n");
+        }
 
-                System.out.println("\uD83D\uDED2 Digite a informação solicitada ou CARRINHO para exibir o carrinho ou FECHAR para concluir a compra.");
+        carrinho.listarItens().forEach((id, linhaCarrinho) -> {
+            LinhaFrete linhaFrete = matrizFrete.get(id);
+            String textoDaLinha = "➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor: %.2f - Frete: %.2f %n".formatted(
+                    linhaCarrinho.itemDeVenda().id(),
+                    linhaCarrinho.itemDeVenda().nome(),
+                    linhaCarrinho.quantidade(),
+                    linhaCarrinho.itemDeVenda().preco(),
+                    linhaCarrinho.valor(),
+                    linhaFrete.valorCalculado());
+            this.digitar(textoDaLinha);
+        });
+
+        System.out.println();
+        BigDecimal totalProdutos = this.carrinho.valorTotal();
+        BigDecimal totalFrete = this.calculadorDeFrete.valorTotalFrete(matrizFrete);
+
+        this.digitar("VALOR TOTAL DOS PRODUTOS: %.2f\n".formatted(totalProdutos));
+        this.digitar("VALOR TOTAL DO FRETE: %.2f\n".formatted(totalFrete));
+        this.digitar("VALOR TOTAL DO CARRINHO: %.2f\n\n".formatted(totalProdutos.add(totalFrete)));
+
+        this.pausar(1000);
+    }
+
+    private void selecionarProdutos(Scanner scanner) {
+        Produto produto;
+        Integer quantidade;
+
+        while (true) {
+            listarProdutosDoCatalogo();
+
+            System.out.println("\uD83D\uDED2 Digite a informação solicitada ou CARRINHO para exibir o carrinho ou FECHAR para concluir a compra.");
+            System.out.println();
+
+            try {
+                produto = obterProduto(scanner);
+                quantidade = capturarQuantidade(scanner);
+
+            } catch (FechamentoSolicitadoException e) {
+                return;
+            }
+
+            if (produto != null) {
+
+                Volume volume = new Volume(produto.altura(), produto.largura(), produto.profundidade(), Medida.CENTIMETRO);
+                ItemDeVenda itemDeVenda = new ItemDeVenda(produto.id(), produto.nome(), produto.descricao(), produto.peso(), volume, produto.preco());
+                carrinho.adicionarItem(itemDeVenda, quantidade);
+
+                System.out.println();
+                System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
+                this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 OPERAÇÃO REALIZADA! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
+                System.out.printf("✅ Você " + ( quantidade > 0 ? "adicionou" : "removeu" ) + " %d unidade(s) do produto '%d | %s'.", Math.abs(quantidade), produto.id(), produto.nome());
+                System.out.println();
                 System.out.println();
 
-                try {
-                    produto = obterProduto(scanner);
-                    quantidade = capturarQuantidade(scanner);
+                this.pausar(1500);
 
-                } catch (FechamentoSolicitadoException e) {
-                    return;
-                }
-
-                if (produto != null) {
-
-                    Volume volume = new Volume(produto.altura(), produto.largura(), produto.profundidade(), Medida.CENTIMETRO);
-                    ItemDeVenda itemDeVenda = new ItemDeVenda(produto.id(), produto.nome(), produto.descricao(), produto.peso(), volume, produto.preco());
-                    carrinho.adicionarItem(itemDeVenda, quantidade);
-
-                    System.out.println();
-                    System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
-                    this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 OPERAÇÃO REALIZADA! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
-                    System.out.printf("✅ Você " + ( quantidade > 0 ? "adicionou" : "removeu" ) + " %d unidade(s) do produto '%d | %s'.", Math.abs(quantidade), produto.id(), produto.nome());
-                    System.out.println();
-                    System.out.println();
-
-                    this.pausar(1500);
-
-                    this.digitar("\uD83D\uDC49 Escolha o próximo produto...\n", 8);
-                    this.pausar(1000);
-                } else {
-                    System.out.println("\uD83D\uDFE5 Há informações inválidas. Tente novamente!");
-                    this.pausar(1000);
-                }
+                this.digitar("\uD83D\uDC49 Escolha o próximo produto...\n", 8);
+                this.pausar(1000);
+            } else {
+                System.out.println("\uD83D\uDFE5 Há informações inválidas. Tente novamente!");
+                this.pausar(1000);
             }
         }
     }

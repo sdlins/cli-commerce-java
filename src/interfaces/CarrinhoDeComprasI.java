@@ -1,7 +1,7 @@
 package interfaces;
 
 import entity.ItemDeVenda;
-import externo.LinhaCarrinho;
+import externo.carrinho.LinhaCarrinho;
 
 import java.math.BigDecimal;
 import java.util.Map;

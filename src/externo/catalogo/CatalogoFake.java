@@ -1,4 +1,4 @@
-package externo;
+package externo.catalogo;
 
 import entity.Produto;
 

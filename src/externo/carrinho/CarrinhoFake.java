@@ -1,4 +1,4 @@
-package externo;
+package externo.carrinho;
 
 import entity.ItemDeVenda;
 

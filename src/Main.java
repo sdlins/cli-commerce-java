@@ -1,3 +1,4 @@
+import adapter.CalculadorDeFreteFakeAdapter;
 import adapter.CarrinhoFakeAdapter;
 import adapter.CatalogoFakeAdapter;
 
@@ -7,8 +8,10 @@ public class Main {
     public static void main(String[] args) {
         CatalogoFakeAdapter catalogoFakeAdapter = new CatalogoFakeAdapter();
         CarrinhoFakeAdapter carrinhoFakeAdapter = new CarrinhoFakeAdapter();
+        CalculadorDeFreteFakeAdapter calculadorDeFreteFakeAdapter = new CalculadorDeFreteFakeAdapter();
 
-        Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter);
+        Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter, calculadorDeFreteFakeAdapter);
+
         try {
             loja.executar();
         } catch (RuntimeException e) {

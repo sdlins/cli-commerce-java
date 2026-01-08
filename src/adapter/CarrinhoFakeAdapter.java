@@ -1,8 +1,8 @@
 package adapter;
 
 import entity.ItemDeVenda;
-import externo.CarrinhoFake;
-import externo.LinhaCarrinho;
+import externo.carrinho.CarrinhoFake;
+import externo.carrinho.LinhaCarrinho;
 import interfaces.CarrinhoDeComprasI;
 
 import java.math.BigDecimal;
