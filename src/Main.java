@@ -10,7 +10,7 @@ public class Main {
         CatalogoFakeAdapter catalogoFakeAdapter = new CatalogoFakeAdapter();
         CarrinhoFakeAdapter carrinhoFakeAdapter = new CarrinhoFakeAdapter();
         CalculadorDeFreteFakeAdapter calculadorDeFreteFakeAdapter = new CalculadorDeFreteFakeAdapter();
-        VisualizadorCli visualizadorCli = new VisualizadorCli(catalogoFakeAdapter, carrinhoFakeAdapter, calculadorDeFreteFakeAdapter);
+        VisualizadorCli visualizadorCli = new VisualizadorCli();
 
         Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter, calculadorDeFreteFakeAdapter, visualizadorCli);
 

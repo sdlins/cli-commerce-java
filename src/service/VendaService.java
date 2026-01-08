@@ -3,9 +3,11 @@ package service;
 import entity.ItemDeVenda;
 import externo.calculador_de_frete.DadosFrete;
 import externo.calculador_de_frete.LinhaFrete;
+import externo.carrinho.LinhaCarrinho;
 import interfaces.CalculadorDeFreteI;
 import interfaces.CarrinhoDeComprasI;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +24,11 @@ public class VendaService {
         this.calculadorDeFrete = calculadorDeFrete;
     }
 
-    public Map<Long, LinhaFrete> calcularFrete() {
+    public List<LinhaCarrinho> linhasCarrinho() {
+        return this.carrinho.listarItens().values().stream().toList();
+    }
+
+    public Map<Long, LinhaFrete> matrizFrete() {
         // Converte dados do carrinho para formato esperado no calculador de frete;
         List<DadosFrete> listaDeDados = this.carrinho.listarItens().values().stream()
                 .map(linhaCarrinho -> {
@@ -37,5 +43,13 @@ public class VendaService {
 
         // calcula o frete a partir da lista de dados, que é uma List<DadosFrete>;
         return this.calculadorDeFrete.calcularFrete(listaDeDados);
+    }
+
+    public BigDecimal valorTotalCarrinho() {
+        return this.carrinho.valorTotal();
+    }
+
+    public BigDecimal valorTotalFrete() {
+        return this.calculadorDeFrete.valorTotalFrete(this.matrizFrete());
     }
 }

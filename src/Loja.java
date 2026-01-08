@@ -1,15 +1,18 @@
+import dto.ProdutoExibicaoDTO;
 import entity.ItemDeVenda;
 import entity.Medida;
 import entity.Produto;
 import entity.Volume;
 import exception.FechamentoSolicitadoException;
 import exception.ProdutoNaoEncontradoException;
+import externo.carrinho.LinhaCarrinho;
 import interfaces.CalculadorDeFreteI;
 import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
 import service.VendaService;
 import service.VisualizadorCli;
 
+import java.util.List;
 import java.util.Scanner;
 
 public class Loja {
@@ -33,8 +36,10 @@ public class Loja {
         this.visualizadorCli.exibirBoasVindas();
 
         try (Scanner scanner = new Scanner(System.in)) {
-            selecionarProdutos(scanner);
-            this.visualizadorCli.visualizarCarrinho();
+            this.selecionarProdutos(scanner);
+
+            List<LinhaCarrinho> linhasCarrinho = this.carrinho.listarItens().values().stream().toList();
+            this.visualizadorCli.visualizarCarrinho(linhasCarrinho, this.carrinho.valorTotal());
 
             while (true) {
                 System.out.println("Informe o CEP desejado para a entrega dos produtos:");
@@ -56,7 +61,11 @@ public class Loja {
         }
 
         VendaService vendaService = new VendaService(cep, carrinho, calculadorDeFrete);
-        this.visualizadorCli.visualizarCarrinho(vendaService.calcularFrete());
+        this.visualizadorCli.visualizarCarrinho(
+                this.carrinho.listarItens(),
+                vendaService.matrizFrete(),
+                vendaService.valorTotalCarrinho(),
+                vendaService.valorTotalFrete());
 
         // Solicitar fechamento da venda;
     }
@@ -66,7 +75,11 @@ public class Loja {
         Integer quantidade;
 
         while (true) {
-            this.visualizadorCli.listarProdutosDoCatalogo();
+            List<ProdutoExibicaoDTO> produtoExibicaoDTOS = this.catalogo.listarProdutos().stream()
+                    .map(p -> new ProdutoExibicaoDTO(p.id(), p.nome(), p.preco()))
+                    .toList();
+
+            this.visualizadorCli.listarProdutosDoCatalogo(produtoExibicaoDTOS);
 
             System.out.println("\uD83D\uDED2 Digite a informação solicitada ou CARRINHO para exibir o carrinho ou FECHAR para concluir a compra.");
             System.out.println();
@@ -160,13 +173,12 @@ public class Loja {
         }
 
         if (inputDoUsuario.equalsIgnoreCase("carrinho")) {
-            this.visualizadorCli.visualizarCarrinho();
+            this.visualizadorCli.visualizarCarrinho(this.carrinho.listarItens().values().stream().toList(), this.carrinho.valorTotal());
             return true;
         }
 
         return false;
     }
-
 
     private void tratarFechamento() {
         System.out.println("Encerrando o CLI-COMMERCE!");

@@ -2,33 +2,15 @@ package service;
 
 import dto.ProdutoExibicaoDTO;
 import externo.calculador_de_frete.LinhaFrete;
-import interfaces.CalculadorDeFreteI;
-import interfaces.CarrinhoDeComprasI;
-import interfaces.CatalogoDeProdutosI;
+import externo.carrinho.LinhaCarrinho;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
 public class VisualizadorCli {
-    CatalogoDeProdutosI catalogo;
-    CarrinhoDeComprasI carrinho;
-    CalculadorDeFreteI calculadorDeFrete;
 
-    public VisualizadorCli(CatalogoDeProdutosI catalogo,
-                           CarrinhoDeComprasI carrinho,
-                           CalculadorDeFreteI calculadorDeFrete) {
-        this.catalogo = catalogo;
-        this.carrinho = carrinho;
-        this.calculadorDeFrete = calculadorDeFrete;
-    }
-
-    public void listarProdutosDoCatalogo() {
-        // Listar produtos (ID - Nome - Preço)
-        List<ProdutoExibicaoDTO> produtosExibicao = this.catalogo.listarProdutos().stream()
-                .map(p -> new ProdutoExibicaoDTO(p.id(), p.nome(), p.preco()))
-                .toList();
-
+    public void listarProdutosDoCatalogo(List<ProdutoExibicaoDTO> produtosExibicao) {
         System.out.println();
         this.digitar("##### LISTA DE PRODUTOS ############################################################\n");
 
@@ -40,14 +22,15 @@ public class VisualizadorCli {
         System.out.println();
     }
 
-    public void visualizarCarrinho() {
+    // Visualizar o carrinho sem frete;
+    public void visualizarCarrinho(List<LinhaCarrinho> linhas, BigDecimal valorTotalCarrinho) {
         this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS:\n\n");
 
-        if (carrinho.listarItens().isEmpty()) {
+        if (linhas.isEmpty()) {
             this.digitar("\uD83D\uDEAB Seu carrinho está vazio!\n\n");
         }
 
-        carrinho.listarItens().forEach((_, linha) -> this.digitar("➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor Total: %.2f %n".formatted(
+        linhas.forEach(linha -> this.digitar("➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor Total: %.2f %n".formatted(
                 linha.itemDeVenda().id(),
                 linha.itemDeVenda().nome(),
                 linha.quantidade(),
@@ -55,19 +38,24 @@ public class VisualizadorCli {
                 linha.valor())));
 
         System.out.println();
-        this.digitar("VALOR TOTAL DO CARRINHO: %.2f\n\n".formatted(carrinho.valorTotal()));
+        this.digitar("VALOR TOTAL DO CARRINHO: %.2f\n\n".formatted(valorTotalCarrinho));
 
         this.pausar(1000);
     }
 
-    public void visualizarCarrinho(Map<Long, LinhaFrete> matrizFrete) {
+    // Visualizar o carrinho com frete;
+    public void visualizarCarrinho(Map<Long, LinhaCarrinho> matrizCarrinho,
+                                   Map<Long, LinhaFrete> matrizFrete,
+                                   BigDecimal valorTotalCarrinho,
+                                   BigDecimal valorTotalFrete
+    ) {
         this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS [COM FRETE]:\n\n");
 
-        if (carrinho.listarItens().isEmpty()) {
+        if (matrizCarrinho.isEmpty()) {
             this.digitar("\uD83D\uDEAB Seu carrinho está vazio!\n\n");
         }
 
-        carrinho.listarItens().forEach((id, linhaCarrinho) -> {
+        matrizCarrinho.forEach((id, linhaCarrinho) -> {
             LinhaFrete linhaFrete = matrizFrete.get(id);
             String textoDaLinha = "➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor: %.2f - Frete: %.2f %n".formatted(
                     linhaCarrinho.itemDeVenda().id(),
@@ -80,12 +68,9 @@ public class VisualizadorCli {
         });
 
         System.out.println();
-        BigDecimal totalProdutos = this.carrinho.valorTotal();
-        BigDecimal totalFrete = this.calculadorDeFrete.valorTotalFrete(matrizFrete);
-
-        this.digitar("VALOR TOTAL DOS PRODUTOS: %.2f\n".formatted(totalProdutos));
-        this.digitar("VALOR TOTAL DO FRETE: %.2f\n".formatted(totalFrete));
-        this.digitar("VALOR TOTAL DO CARRINHO: %.2f\n\n".formatted(totalProdutos.add(totalFrete)));
+        this.digitar("VALOR TOTAL DOS PRODUTOS: %.2f\n".formatted(valorTotalCarrinho));
+        this.digitar("VALOR TOTAL DO FRETE: %.2f\n".formatted(valorTotalFrete));
+        this.digitar("VALOR TOTAL DO CARRINHO: %.2f\n\n".formatted(valorTotalCarrinho.add(valorTotalFrete)));
 
         this.pausar(1000);
     }
@@ -125,6 +110,10 @@ public class VisualizadorCli {
                 """;
         this.digitar(mensagem, 1);
         this.pausar(1500);
+    }
+
+    public void imprimir(Object conteudo) {
+        System.out.println(conteudo);
     }
 
     public void digitar(String mensagem, Integer milissegundos) {
