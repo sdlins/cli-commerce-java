@@ -24,11 +24,7 @@ public class Loja {
     public void executar() {
         exibirBoasVindas();
         selecionarProdutos();
-        listarConteudoDoCarrinho();
-
-        carrinho.listarItens().forEach((_, linha) -> {
-            System.out.printf("(%d) %s - %d unid. - Valor Total: %.2f%n", linha.itemDeVenda().id(), linha.itemDeVenda().nome(), linha.quantidade(), linha.valor());
-        });
+        visualizarCarrinho();
 
         // Solicitar CEP da entrega;
 
@@ -36,12 +32,21 @@ public class Loja {
         // Solicitar fechamento da venda;
     }
 
-    private void listarConteudoDoCarrinho() {
-        System.out.println("Conteúdo do seu carrinho:");
+    private void visualizarCarrinho() {
+        this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS:\n\n");
 
         if (carrinho.listarItens().isEmpty()) {
-            System.out.println("Seu carrinho está vazio!");
+            this.digitar("\uD83D\uDEAB Seu carrinho está vazio!\n\n");
         }
+
+        carrinho.listarItens().forEach((_, linha) -> {
+            this.digitar("➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor Total: %.2f%n".formatted(linha.itemDeVenda().id(), linha.itemDeVenda().nome(), linha.quantidade(), linha.itemDeVenda().preco(), linha.valor()));
+        });
+
+        System.out.println();
+        this.digitar("VALOR TOTAL DO CARRINHO: %.2f\n\n".formatted(carrinho.valorTotal()));
+
+        this.pausar(1000);
     }
 
     private void selecionarProdutos() {
@@ -52,7 +57,7 @@ public class Loja {
             while (true) {
                 listarProdutosDoCatalogo();
 
-                System.out.println("\uD83D\uDED2 Digite a informação solicitada ou FECHAR para concluir a compra.");
+                System.out.println("\uD83D\uDED2 Digite a informação solicitada ou CARRINHO para exibir o carrinho ou FECHAR para concluir a compra.");
                 System.out.println();
 
                 try {
@@ -96,8 +101,8 @@ public class Loja {
             System.out.print("Digite o ID do produto: ");
             inputDoUsuario = scanner.nextLine();
 
-            if (inputDoUsuario.equalsIgnoreCase("fechar")) {
-                throw new FechamentoSolicitadoException();
+            if (tratarFluxoAlternativo(inputDoUsuario)) {
+                continue;
             }
 
             try {
@@ -129,8 +134,8 @@ public class Loja {
             System.out.print("Digite a QUANTIDADE desejada (negativo para remover): ");
             inputDoUsuario = scanner.nextLine();
 
-            if (inputDoUsuario.equalsIgnoreCase("fechar")) {
-                throw new FechamentoSolicitadoException();
+            if (tratarFluxoAlternativo(inputDoUsuario)) {
+                continue;
             }
 
             try {
@@ -139,6 +144,19 @@ public class Loja {
                 System.out.println("Quantidade inválida!");
             }
         }
+    }
+
+    private boolean tratarFluxoAlternativo(String inputDoUsuario) {
+        if (inputDoUsuario.equalsIgnoreCase("fechar")) {
+            throw new FechamentoSolicitadoException();
+        }
+
+        if (inputDoUsuario.equalsIgnoreCase("carrinho")) {
+            this.visualizarCarrinho();
+            return true;
+        }
+
+        return false;
     }
 
     private void listarProdutosDoCatalogo() {
