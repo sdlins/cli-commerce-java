@@ -70,13 +70,18 @@ public class Loja {
 
                     System.out.println();
                     System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
-                    System.out.println("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PRODUTO ADICIONADO COM SUCESSO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89");
+                    this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PRODUTO ADICIONADO COM SUCESSO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
                     System.out.printf("✅ Você adicionou %d unidade(s) do produto '%d | %s'.", quantidade, produto.id(), produto.nome());
                     System.out.println();
                     System.out.println();
-                    System.out.println("\uD83D\uDC49 Escolha o próximo produto...");
+
+                    this.pausar(1500);
+
+                    this.digitar("\uD83D\uDC49 Escolha o próximo produto...\n", 8);
+                    this.pausar(1000);
                 } else {
                     System.out.println("\uD83D\uDFE5 Há informações inválidas. Tente novamente!");
+                    this.pausar(1000);
                 }
             }
         }
@@ -143,13 +148,13 @@ public class Loja {
                 .toList();
 
         System.out.println();
-        System.out.println("##### LISTA DE PRODUTOS ############################################################");
+        this.digitar("##### LISTA DE PRODUTOS ############################################################\n");
 
         System.out.println();
         produtosExibicao.forEach(System.out::println);
         System.out.println();
 
-        System.out.println("####################################################################################");
+        this.digitar("####################################################################################\n");
         System.out.println();
     }
 
@@ -186,12 +191,36 @@ public class Loja {
                            XXX               XXX        \s
                 
                 """;
-        System.out.println(mensagem);
+        this.digitar(mensagem, 1);
+        this.pausar(1500);
     }
 
     private void tratarFechamento() {
         System.out.println("Encerrando o CLI-COMMERCE!");
         System.out.println("Agradecemos a preferência!");
         // System.exit(0);
+    }
+
+    private void digitar(String mensagem, Integer milissegundos) {
+        if (milissegundos == null) {
+            milissegundos = 5;
+        }
+
+        for (char c : mensagem.toCharArray()) {
+            System.out.print(c);
+            this.pausar(milissegundos);
+        }
+    }
+
+    private void digitar(String mensagem){
+        this.digitar(mensagem, 3);
+    }
+
+    private void pausar(int milissegundos) {
+        try {
+            Thread.sleep(milissegundos);
+        } catch (InterruptedException e) {
+            System.out.println("Houve uma interrupção");
+        }
     }
 }
