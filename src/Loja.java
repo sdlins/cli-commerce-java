@@ -113,10 +113,11 @@ public class Loja {
                 break;
 
             } catch (NumberFormatException e) {
-                System.out.println("ID inválido!");
-
+                System.out.println("ID inválido!\n");
+                this.pausar(500);
             } catch (ProdutoNaoEncontradoException e) {
-                System.out.println("Erro: " + e.getMessage());
+                System.out.println("Erro: " + e.getMessage() + "\n");
+                this.pausar(500);
             }
         }
 
@@ -137,7 +138,8 @@ public class Loja {
             try {
                 return Integer.valueOf(inputDoUsuario);
             } catch (NumberFormatException e) {
-                System.out.println("Quantidade inválida!");
+                System.out.println("Quantidade inválida!\n");
+                this.pausar(500);
             }
         }
     }
