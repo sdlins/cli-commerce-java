@@ -112,7 +112,26 @@ public class VisualizadorCli {
         this.pausar(1500);
     }
 
+    public void exibirConfirmacaoDeCompra() {
+        this.exibir(null);
+
+        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89" +
+                "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89" +
+                "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
+
+        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 Sua compra foi concluída com sucesso! \uD83C\uDF89\n");
+        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 Agradecemos a preferência!            \uD83C\uDF89\n");
+
+        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89" +
+                "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89" +
+                "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
+    }
+
     public void exibir(Object conteudo) {
+        if (conteudo == null) {
+            System.out.println();
+            return;
+        }
         System.out.println(conteudo);
     }
 

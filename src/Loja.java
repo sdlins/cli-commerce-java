@@ -45,28 +45,12 @@ public class Loja {
     }
 
     private void fluxoDeVendaDeProdutos(Scanner scanner) {
-        this.selecionarProdutos(scanner);
+        this.subFluxoSelecionarProdutos(scanner);
 
         List<LinhaCarrinho> linhasCarrinho = this.carrinho.listarItens().values().stream().toList();
         this.visualizadorCli.visualizarCarrinho(linhasCarrinho, this.carrinho.valorTotal());
 
-        while (true) {
-            this.visualizadorCli.exibir("Informe o CEP desejado para a entrega dos produtos:");
-            String cepDaEntrega = scanner.nextLine();
-
-            if (!this.calculadorDeFrete.validarCep(cepDaEntrega)) {
-                this.visualizadorCli.exibir("CEP Inválido!");
-                this.visualizadorCli.pausar(1000);
-                continue;
-            }
-
-            this.visualizadorCli.exibir("Confirma o CEP %s? (s/n)%n".formatted(cepDaEntrega));
-            String confirmacao = scanner.nextLine();
-
-            if (confirmacao.equalsIgnoreCase("s")) {
-                break;
-            }
-        }
+        String cep = subFluxoSolicitarCep(scanner);
 
         VendaService vendaService = new VendaService(cep, this.carrinho, this.calculadorDeFrete, this.estoque);
 
@@ -76,15 +60,20 @@ public class Loja {
                 vendaService.valorTotalCarrinho(),
                 vendaService.valorTotalFrete());
 
-        this.visualizadorCli.pausar(2000);
-        this.visualizadorCli.digitar("Encerrar compra? (s/n)");
-        String confirmaEncerramento = scanner.nextLine();
+        this.visualizadorCli.pausar(1000);
 
-        if (!confirmaEncerramento.equalsIgnoreCase("s")) {
-            this.fluxoDeVendaDeProdutos(scanner);
+        if (subFluxoEncerrarCompra(scanner)) {
             return;
         }
 
+        if (!subfluxoConferirEstoque(scanner)) {
+            return;
+        }
+
+        this.visualizadorCli.exibirConfirmacaoDeCompra();
+    }
+
+    private boolean subfluxoConferirEstoque(Scanner scanner) {
         this.visualizadorCli.digitar("Verificando estoque dos itens...\n");
         List<LinhaCarrinho> linhasSemEstoque = this.carrinho.listarItens().values().stream()
                 .filter(linhaCarrinho -> linhaCarrinho.quantidade() > this.estoque.quantidadeNoEstoque(linhaCarrinho.itemDeVenda().id()))
@@ -105,11 +94,45 @@ public class Loja {
             this.visualizadorCli.digitar("Por favor, ajuste as quantidades ou escolha outros produtos!\n");
 
             this.fluxoDeVendaDeProdutos(scanner);
-            return;
+            return false;
+        }
+
+        this.visualizadorCli.digitar("Todos os itens possuem estoque suficiente.\n");
+        return true;
+    }
+
+    private boolean subFluxoEncerrarCompra(Scanner scanner) {
+        this.visualizadorCli.digitar("Deseja adicionar mais produtos? (s/n): ");
+        String confirmaEncerramento = scanner.nextLine();
+
+        if (confirmaEncerramento.equalsIgnoreCase("s")) {
+            this.fluxoDeVendaDeProdutos(scanner);
+            return true;
+        }
+        return false;
+    }
+
+    private String subFluxoSolicitarCep(Scanner scanner) {
+        while (true) {
+            this.visualizadorCli.exibir("Informe o CEP desejado para a entrega dos produtos. Formato 00000-000: ");
+            String cepDaEntrega = scanner.nextLine();
+
+            if (!this.calculadorDeFrete.validarCep(cepDaEntrega)) {
+                this.visualizadorCli.exibir("CEP Inválido!");
+                this.visualizadorCli.pausar(1000);
+                continue;
+            }
+
+            this.visualizadorCli.digitar("Confirma o CEP %s? (s/n): ".formatted(cepDaEntrega), 1);
+            String confirmacao = scanner.nextLine();
+
+            if (confirmacao.equalsIgnoreCase("s")) {
+                return cepDaEntrega;
+            }
         }
     }
 
-    private void selecionarProdutos(Scanner scanner) {
+    private void subFluxoSelecionarProdutos(Scanner scanner) {
         Produto produto;
         Integer quantidade;
 
