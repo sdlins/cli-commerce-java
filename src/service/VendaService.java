@@ -6,6 +6,7 @@ import externo.calculador_de_frete.LinhaFrete;
 import externo.carrinho.LinhaCarrinho;
 import interfaces.CalculadorDeFreteI;
 import interfaces.CarrinhoDeComprasI;
+import interfaces.ControleDeEstoqueI;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,13 +16,15 @@ public class VendaService {
     private final String cep;
     private final CarrinhoDeComprasI carrinho;
     private final CalculadorDeFreteI calculadorDeFrete;
+    private final ControleDeEstoqueI estoque;
 
     public VendaService(String cep,
                         CarrinhoDeComprasI carrinho,
-                        CalculadorDeFreteI calculadorDeFrete) {
+                        CalculadorDeFreteI calculadorDeFrete, ControleDeEstoqueI estoque) {
         this.cep = cep;
         this.carrinho = carrinho;
         this.calculadorDeFrete = calculadorDeFrete;
+        this.estoque = estoque;
     }
 
     public List<LinhaCarrinho> linhasCarrinho() {
@@ -51,5 +54,14 @@ public class VendaService {
 
     public BigDecimal valorTotalFrete() {
         return this.calculadorDeFrete.valorTotalFrete(this.matrizFrete());
+    }
+
+    public boolean verificarEstoque() {
+        return this.carrinho.listarItens().values().stream()
+                .allMatch(linhaCarrinho -> {
+                    Long idItem = linhaCarrinho.itemDeVenda().id();
+                    Integer quantidade = linhaCarrinho.quantidade();
+                    return this.estoque.itemDisponivel(idItem, quantidade);
+                });
     }
 }

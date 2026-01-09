@@ -1,6 +1,7 @@
 import adapter.CalculadorDeFreteFakeAdapter;
 import adapter.CarrinhoFakeAdapter;
 import adapter.CatalogoFakeAdapter;
+import adapter.ControleDeEstoqueFakeAdapter;
 import service.VisualizadorCli;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
@@ -10,9 +11,10 @@ public class Main {
         CatalogoFakeAdapter catalogoFakeAdapter = new CatalogoFakeAdapter();
         CarrinhoFakeAdapter carrinhoFakeAdapter = new CarrinhoFakeAdapter();
         CalculadorDeFreteFakeAdapter calculadorDeFreteFakeAdapter = new CalculadorDeFreteFakeAdapter();
+        ControleDeEstoqueFakeAdapter estoque = new ControleDeEstoqueFakeAdapter();
         VisualizadorCli visualizadorCli = new VisualizadorCli();
 
-        Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter, calculadorDeFreteFakeAdapter, visualizadorCli);
+        Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter, calculadorDeFreteFakeAdapter, estoque, visualizadorCli);
 
         try {
             loja.executar();

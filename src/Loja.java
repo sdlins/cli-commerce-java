@@ -9,6 +9,7 @@ import externo.carrinho.LinhaCarrinho;
 import interfaces.CalculadorDeFreteI;
 import interfaces.CarrinhoDeComprasI;
 import interfaces.CatalogoDeProdutosI;
+import interfaces.ControleDeEstoqueI;
 import service.VendaService;
 import service.VisualizadorCli;
 
@@ -20,15 +21,18 @@ public class Loja {
     private final CarrinhoDeComprasI carrinho;
     private final CatalogoDeProdutosI catalogo;
     private final CalculadorDeFreteI calculadorDeFrete;
+    private final ControleDeEstoqueI estoque;
     private final VisualizadorCli visualizadorCli;
 
     public Loja(CatalogoDeProdutosI catalogo,
                 CarrinhoDeComprasI carrinho,
                 CalculadorDeFreteI calculadorDeFrete,
+                ControleDeEstoqueI estoque,
                 VisualizadorCli visualizadorCli) {
         this.carrinho = carrinho;
         this.catalogo = catalogo;
         this.calculadorDeFrete = calculadorDeFrete;
+        this.estoque = estoque;
         this.visualizadorCli = visualizadorCli;
     }
 
@@ -64,7 +68,8 @@ public class Loja {
             }
         }
 
-        VendaService vendaService = new VendaService(cep, carrinho, calculadorDeFrete);
+        VendaService vendaService = new VendaService(cep, this.carrinho, this.calculadorDeFrete, this.estoque);
+
         this.visualizadorCli.visualizarCarrinho(
                 this.carrinho.listarItens(),
                 vendaService.matrizFrete(),
@@ -81,6 +86,9 @@ public class Loja {
         }
 
         this.visualizadorCli.digitar("Verificando Estoque...");
+        if (!vendaService.verificarEstoque()) {
+            this.visualizadorCli.digitar("Não há estoque suficiente dos itens informados!");
+        }
     }
 
     private void selecionarProdutos(Scanner scanner) {
