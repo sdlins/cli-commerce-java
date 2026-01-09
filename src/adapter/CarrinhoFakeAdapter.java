@@ -31,6 +31,15 @@ public class CarrinhoFakeAdapter implements CarrinhoDeComprasI {
     }
 
     @Override
+    public Integer quantidadeDoItem(Long id) {
+        LinhaCarrinho linhaCarrinho = this.carrinho.getLinhas().get(id);
+        if (linhaCarrinho == null) {
+            return 0;
+        }
+        return linhaCarrinho.quantidade();
+    }
+
+    @Override
     public Integer quantidadeTotal() {
         return this.carrinho.quantidadeTotal();
     }

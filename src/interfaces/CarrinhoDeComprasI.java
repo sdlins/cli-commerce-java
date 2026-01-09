@@ -10,6 +10,7 @@ public interface CarrinhoDeComprasI {
     void adicionarItem(ItemDeVenda item, Integer quantidade);
     void removerItem(ItemDeVenda item, Integer quantidade);
     Map<Long, LinhaCarrinho> listarItens();
+    Integer quantidadeDoItem(Long id);
     Integer quantidadeTotal();
     BigDecimal valorTotal();
 }

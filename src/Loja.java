@@ -154,8 +154,9 @@ public class Loja {
                 return;
             }
 
-            if (!this.estoque.possuiEstoque(produto.id(), quantidade)) {
-                this.visualizadorCli.digitar("Não temos a quantidade informada em estoque!\n");
+            if (!this.estoque.possuiEstoque(produto.id(), this.carrinho.quantidadeDoItem(produto.id())  + quantidade)) {
+                this.visualizadorCli.exibir(null);
+                this.visualizadorCli.erro("\uD83D\uDED1 Não temos a quantidade informada em estoque!");
                 this.visualizadorCli.digitar("Há %d unidade(s) disponíveis. Por favor, ajuste a quantidade ou escolha outro produto!\n".formatted(this.estoque.quantidadeNoEstoque(produto.id())));
                 this.visualizadorCli.pausar(1000);
                 continue;
