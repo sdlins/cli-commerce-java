@@ -52,7 +52,8 @@ public class ControleDeEstoqueFakeAdapter implements ControleDeEstoqueI {
     private Map<Long, ItemDeEstoque> gerarItensNoEstoque() {
         return Map.of(
             1L, new ItemDeEstoque(1L, 10, "Setor X"),
-            2L, new ItemDeEstoque(2L, 10, "Setor Y")
+            2L, new ItemDeEstoque(2L, 10, "Setor Y"),
+            3L, new ItemDeEstoque(3L, 10, "Setor Z")
         );
     }
 }
