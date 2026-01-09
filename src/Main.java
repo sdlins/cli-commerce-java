@@ -8,13 +8,13 @@ import service.VisualizadorCli;
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        CatalogoFakeAdapter catalogoFakeAdapter = new CatalogoFakeAdapter();
-        CarrinhoFakeAdapter carrinhoFakeAdapter = new CarrinhoFakeAdapter();
-        CalculadorDeFreteFakeAdapter calculadorDeFreteFakeAdapter = new CalculadorDeFreteFakeAdapter();
+        CatalogoFakeAdapter catalogo = new CatalogoFakeAdapter();
+        CarrinhoFakeAdapter carrinho = new CarrinhoFakeAdapter();
+        CalculadorDeFreteFakeAdapter frete = new CalculadorDeFreteFakeAdapter();
         ControleDeEstoqueFakeAdapter estoque = new ControleDeEstoqueFakeAdapter();
         VisualizadorCli visualizadorCli = new VisualizadorCli();
 
-        Loja loja = new Loja(catalogoFakeAdapter, carrinhoFakeAdapter, calculadorDeFreteFakeAdapter, estoque, visualizadorCli);
+        Loja loja = new Loja(catalogo, carrinho, frete, estoque, visualizadorCli);
 
         try {
             loja.executar();
