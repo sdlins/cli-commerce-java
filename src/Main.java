@@ -1,14 +1,11 @@
-import adapter.CalculadorDeFreteFakeAdapter;
-import adapter.CarrinhoFakeAdapter;
-import adapter.CatalogoFakeAdapter;
-import adapter.ControleDeEstoqueFakeAdapter;
+import adapter.*;
 import service.VisualizadorCli;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        CatalogoFakeAdapter catalogo = new CatalogoFakeAdapter();
+        CatalogoAlexandreAdapter catalogo = new CatalogoAlexandreAdapter();
         CarrinhoFakeAdapter carrinho = new CarrinhoFakeAdapter();
         CalculadorDeFreteFakeAdapter frete = new CalculadorDeFreteFakeAdapter();
         ControleDeEstoqueFakeAdapter estoque = new ControleDeEstoqueFakeAdapter();
