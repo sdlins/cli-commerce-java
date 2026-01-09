@@ -81,14 +81,14 @@ public class Loja {
 
         if (!linhasSemEstoque.isEmpty()) {
             String termo = linhasSemEstoque.size() < this.carrinho.listarItens().size() ? "Alguns" : "Todos";
-            this.visualizadorCli.digitar("%s os itens do carrinho estão com estoque insuficiente!\n".formatted(termo));
+            this.visualizadorCli.erro("%s os itens do carrinho estão com estoque insuficiente!\n".formatted(termo));
 
             linhasSemEstoque.forEach(linhaCarrinho -> {
                 Long idItem = linhaCarrinho.itemDeVenda().id();
                 String nomeItem = linhaCarrinho.itemDeVenda().nome();
                 Integer quantidadeDesejada = linhaCarrinho.quantidade();
                 int quantidadeNoEstoque = this.estoque.quantidadeNoEstoque(linhaCarrinho.itemDeVenda().id());
-                this.visualizadorCli.digitar("(%d) %s ---> Quantidade desejada: %d | Quantidade disponível: %d".formatted(idItem, nomeItem, quantidadeDesejada, quantidadeNoEstoque));
+                this.visualizadorCli.erro("(%d) %s ---> Quantidade desejada: %d | Quantidade disponível: %d".formatted(idItem, nomeItem, quantidadeDesejada, quantidadeNoEstoque));
             });
 
             this.visualizadorCli.digitar("Por favor, ajuste as quantidades ou escolha outros produtos!\n");
@@ -97,7 +97,7 @@ public class Loja {
             return false;
         }
 
-        this.visualizadorCli.digitar("Todos os itens possuem estoque suficiente.\n");
+        this.visualizadorCli.digitar("\uD83D\uDC4C Todos os itens possuem estoque suficiente.\n");
         return true;
     }
 
@@ -118,8 +118,7 @@ public class Loja {
             String cepDaEntrega = scanner.nextLine();
 
             if (!this.calculadorDeFrete.validarCep(cepDaEntrega)) {
-                this.visualizadorCli.exibir("CEP Inválido!");
-                this.visualizadorCli.pausar(1000);
+                this.visualizadorCli.erro("\uD83D\uDED1 CEP Inválido!");
                 continue;
             }
 
@@ -166,13 +165,8 @@ public class Loja {
             ItemDeVenda itemDeVenda = new ItemDeVenda(produto.id(), produto.nome(), produto.descricao(), produto.peso(), volume, produto.preco());
             carrinho.adicionarItem(itemDeVenda, quantidade);
 
-            System.out.println();
-            System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
-            this.visualizadorCli.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 OPERAÇÃO REALIZADA! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
-            System.out.printf("✅ Você " + ( quantidade > 0 ? "adicionou" : "removeu" ) + " %d unidade(s) do produto '%d | %s'.", Math.abs(quantidade), produto.id(), produto.nome());
-            System.out.println();
-            System.out.println();
-
+            this.visualizadorCli.digitar("\n\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 OPERAÇÃO REALIZADA! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
+            this.visualizadorCli.digitar("✅ Você " + ( quantidade > 0 ? "adicionou" : "removeu" ) + " %d unidade(s) do produto '%d | %s'.%n%n".formatted(Math.abs(quantidade), produto.id(), produto.nome()));
             this.visualizadorCli.pausar(1500);
 
             this.visualizadorCli.digitar("\uD83D\uDC49 Escolha o próximo produto...\n", 8);
@@ -186,7 +180,7 @@ public class Loja {
         Produto produto;
 
         while (true) {
-            System.out.print("Digite o ID do produto: ");
+            this.visualizadorCli.digitar("Digite o ID do produto: ");
             inputDoUsuario = scanner.nextLine();
 
             if (tratarFluxoAlternativo(inputDoUsuario)) {
@@ -196,14 +190,15 @@ public class Loja {
             try {
                 idDoProduto = Long.parseLong(inputDoUsuario);
                 produto = catalogo.getProduto(idDoProduto)
-                        .orElseThrow(() -> new ProdutoNaoEncontradoException());
+                        .orElseThrow(ProdutoNaoEncontradoException::new);
                 break;
 
             } catch (NumberFormatException e) {
-                System.out.println("ID inválido!\n");
+                this.visualizadorCli.erro("\uD83D\uDED1 ID inválido!");
                 this.visualizadorCli.pausar(500);
+
             } catch (ProdutoNaoEncontradoException e) {
-                System.out.println("Erro: " + e.getMessage() + "\n");
+                this.visualizadorCli.erro("\uD83D\uDED1 Erro: " + e.getMessage());
                 this.visualizadorCli.pausar(500);
             }
         }
@@ -215,7 +210,7 @@ public class Loja {
         String inputDoUsuario;
 
         while (true) {
-            System.out.print("Digite a QUANTIDADE desejada (negativo para remover): ");
+            this.visualizadorCli.digitar("Digite a QUANTIDADE desejada (negativo para remover): ");
             inputDoUsuario = scanner.nextLine();
 
             if (tratarFluxoAlternativo(inputDoUsuario)) {
@@ -225,7 +220,7 @@ public class Loja {
             try {
                 return Integer.valueOf(inputDoUsuario);
             } catch (NumberFormatException e) {
-                System.out.println("Quantidade inválida!\n");
+                this.visualizadorCli.erro("\uD83D\uDED1 Quantidade inválida!\n");
                 this.visualizadorCli.pausar(500);
             }
         }
@@ -242,11 +237,5 @@ public class Loja {
         }
 
         return false;
-    }
-
-    private void tratarFechamento() {
-        System.out.println("Encerrando o CLI-COMMERCE!");
-        System.out.println("Agradecemos a preferência!");
-        // System.exit(0);
     }
 }

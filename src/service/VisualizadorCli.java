@@ -24,13 +24,14 @@ public class VisualizadorCli {
 
     // Visualizar o carrinho sem frete;
     public void visualizarCarrinho(List<LinhaCarrinho> linhas, BigDecimal valorTotalCarrinho) {
-        this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS:\n\n");
+        this.digitar("\n\n\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS:\n\n");
 
         if (linhas.isEmpty()) {
-            this.digitar("\uD83D\uDEAB Seu carrinho está vazio!\n\n");
+            this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2  Seu carrinho está vazio!\n\n");
         }
 
-        linhas.forEach(linha -> this.digitar("➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor Total: %.2f %n".formatted(
+        linhas.forEach(linha -> this.digitar(("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2  > \uD83D\uDED2 " +
+                "(%d) %s - %d unid. - Valor Unit.: %.2f - Valor Total: %.2f %n").formatted(
                 linha.itemDeVenda().id(),
                 linha.itemDeVenda().nome(),
                 linha.quantidade(),
@@ -49,21 +50,22 @@ public class VisualizadorCli {
                                    BigDecimal valorTotalCarrinho,
                                    BigDecimal valorTotalFrete
     ) {
-        this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS [COM FRETE]:\n\n");
+        this.digitar("\n\n\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 CARRINHO DE COMPRAS [COM FRETE]:\n\n");
 
         if (matrizCarrinho.isEmpty()) {
-            this.digitar("\uD83D\uDEAB Seu carrinho está vazio!\n\n");
+            this.digitar("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2 Seu carrinho está vazio!\n\n");
         }
 
         matrizCarrinho.forEach((id, linhaCarrinho) -> {
             LinhaFrete linhaFrete = matrizFrete.get(id);
-            String textoDaLinha = "➡ (%d) %s - %d unid. - Valor Unit.: %.2f - Valor: %.2f - Frete: %.2f %n".formatted(
-                    linhaCarrinho.itemDeVenda().id(),
-                    linhaCarrinho.itemDeVenda().nome(),
-                    linhaCarrinho.quantidade(),
-                    linhaCarrinho.itemDeVenda().preco(),
-                    linhaCarrinho.valor(),
-                    linhaFrete.valorCalculado());
+            String textoDaLinha = ("\uD83D\uDED2\uD83D\uDED2\uD83D\uDED2  > \uD83D\uDED2 " +
+                    "(%d) %s - %d unid. - Valor Unit.: %.2f - Valor: %.2f - Frete: %.2f %n").formatted(
+                        linhaCarrinho.itemDeVenda().id(),
+                        linhaCarrinho.itemDeVenda().nome(),
+                        linhaCarrinho.quantidade(),
+                        linhaCarrinho.itemDeVenda().preco(),
+                        linhaCarrinho.valor(),
+                        linhaFrete.valorCalculado());
             this.digitar(textoDaLinha);
         });
 
@@ -119,8 +121,8 @@ public class VisualizadorCli {
                 "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89" +
                 "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
 
-        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 Sua compra foi concluída com sucesso! \uD83C\uDF89\n");
-        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 Agradecemos a preferência!            \uD83C\uDF89\n");
+        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 ✅ Sua compra foi concluída com sucesso! \uD83C\uDF89\n");
+        this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89    Agradecemos a preferência!            \uD83C\uDF89\n");
 
         this.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89" +
                 "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89" +
@@ -135,6 +137,16 @@ public class VisualizadorCli {
         System.out.println(conteudo);
     }
 
+    public void erro(Object conteudo) {
+        if (conteudo == null) {
+            System.err.println();
+            this.pausar(250);
+            return;
+        }
+        System.err.println(conteudo);
+        this.pausar(250);
+    }
+
     public void digitar(String mensagem, Integer milissegundos) {
         if (milissegundos == null) {
             milissegundos = 5;
@@ -142,6 +154,7 @@ public class VisualizadorCli {
 
         for (char c : mensagem.toCharArray()) {
             System.out.print(c);
+            System.out.flush();
             this.pausar(milissegundos);
         }
     }

@@ -19,7 +19,7 @@ public class Main {
         try {
             loja.executar();
         } catch (RuntimeException e) {
-            System.out.println("Erro: ocorreu um problema! Detalhes: " + e.getMessage());
+            System.err.println("Ocorreu um erro fatal: " + e.getMessage());
         }
     }
 }
