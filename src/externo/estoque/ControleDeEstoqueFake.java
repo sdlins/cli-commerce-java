@@ -14,12 +14,17 @@ public class ControleDeEstoqueFake implements ControleDeEstoqueI {
     }
 
     @Override
-    public boolean itemDisponivel(long id, int quantidade) {
+    public boolean possuiEstoque(long id, int quantidade) {
         ItemDeEstoque itemDeEstoque = this.itensNoEstoque.get(id);
         if (itemDeEstoque == null) {
             return false;
         }
         return itemDeEstoque.quantidade() >= quantidade;
+    }
+
+    @Override
+    public int quantidadeNoEstoque(long id) {
+        return this.itensNoEstoque.get(id).quantidade();
     }
 
     @Override

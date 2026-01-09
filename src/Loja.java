@@ -85,9 +85,27 @@ public class Loja {
             return;
         }
 
-        this.visualizadorCli.digitar("Verificando Estoque...");
-        if (!vendaService.verificarEstoque()) {
-            this.visualizadorCli.digitar("Não há estoque suficiente dos itens informados!");
+        this.visualizadorCli.digitar("Verificando estoque dos itens...\n");
+        List<LinhaCarrinho> linhasSemEstoque = this.carrinho.listarItens().values().stream()
+                .filter(linhaCarrinho -> linhaCarrinho.quantidade() > this.estoque.quantidadeNoEstoque(linhaCarrinho.itemDeVenda().id()))
+                .toList();
+
+        if (!linhasSemEstoque.isEmpty()) {
+            String termo = linhasSemEstoque.size() < this.carrinho.listarItens().size() ? "Alguns" : "Todos";
+            this.visualizadorCli.digitar("%s os itens do carrinho estão com estoque insuficiente!\n".formatted(termo));
+
+            linhasSemEstoque.forEach(linhaCarrinho -> {
+                Long idItem = linhaCarrinho.itemDeVenda().id();
+                String nomeItem = linhaCarrinho.itemDeVenda().nome();
+                Integer quantidadeDesejada = linhaCarrinho.quantidade();
+                int quantidadeNoEstoque = this.estoque.quantidadeNoEstoque(linhaCarrinho.itemDeVenda().id());
+                this.visualizadorCli.digitar("(%d) %s ---> Quantidade desejada: %d | Quantidade disponível: %d".formatted(idItem, nomeItem, quantidadeDesejada, quantidadeNoEstoque));
+            });
+
+            this.visualizadorCli.digitar("Por favor, ajuste as quantidades ou escolha outros produtos!\n");
+
+            this.fluxoDeVendaDeProdutos(scanner);
+            return;
         }
     }
 
@@ -113,27 +131,28 @@ public class Loja {
                 return;
             }
 
-            if (produto != null) {
-
-                Volume volume = new Volume(produto.altura(), produto.largura(), produto.profundidade(), Medida.CENTIMETRO);
-                ItemDeVenda itemDeVenda = new ItemDeVenda(produto.id(), produto.nome(), produto.descricao(), produto.peso(), volume, produto.preco());
-                carrinho.adicionarItem(itemDeVenda, quantidade);
-
-                System.out.println();
-                System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
-                this.visualizadorCli.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 OPERAÇÃO REALIZADA! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
-                System.out.printf("✅ Você " + ( quantidade > 0 ? "adicionou" : "removeu" ) + " %d unidade(s) do produto '%d | %s'.", Math.abs(quantidade), produto.id(), produto.nome());
-                System.out.println();
-                System.out.println();
-
-                this.visualizadorCli.pausar(1500);
-
-                this.visualizadorCli.digitar("\uD83D\uDC49 Escolha o próximo produto...\n", 8);
+            if (!this.estoque.possuiEstoque(produto.id(), quantidade)) {
+                this.visualizadorCli.digitar("Não temos a quantidade informada em estoque!\n");
+                this.visualizadorCli.digitar("Há %d unidade(s) disponíveis. Por favor, ajuste a quantidade ou escolha outro produto!\n".formatted(this.estoque.quantidadeNoEstoque(produto.id())));
                 this.visualizadorCli.pausar(1000);
-            } else {
-                System.out.println("\uD83D\uDFE5 Há informações inválidas. Tente novamente!");
-                this.visualizadorCli.pausar(1000);
+                continue;
             }
+
+            Volume volume = new Volume(produto.altura(), produto.largura(), produto.profundidade(), Medida.CENTIMETRO);
+            ItemDeVenda itemDeVenda = new ItemDeVenda(produto.id(), produto.nome(), produto.descricao(), produto.peso(), volume, produto.preco());
+            carrinho.adicionarItem(itemDeVenda, quantidade);
+
+            System.out.println();
+            System.out.println("\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F\uD83D\uDC4F");
+            this.visualizadorCli.digitar("\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 OPERAÇÃO REALIZADA! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n");
+            System.out.printf("✅ Você " + ( quantidade > 0 ? "adicionou" : "removeu" ) + " %d unidade(s) do produto '%d | %s'.", Math.abs(quantidade), produto.id(), produto.nome());
+            System.out.println();
+            System.out.println();
+
+            this.visualizadorCli.pausar(1500);
+
+            this.visualizadorCli.digitar("\uD83D\uDC49 Escolha o próximo produto...\n", 8);
+            this.visualizadorCli.pausar(1000);
         }
     }
 

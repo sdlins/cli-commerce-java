@@ -20,7 +20,8 @@ public class VendaService {
 
     public VendaService(String cep,
                         CarrinhoDeComprasI carrinho,
-                        CalculadorDeFreteI calculadorDeFrete, ControleDeEstoqueI estoque) {
+                        CalculadorDeFreteI calculadorDeFrete,
+                        ControleDeEstoqueI estoque) {
         this.cep = cep;
         this.carrinho = carrinho;
         this.calculadorDeFrete = calculadorDeFrete;
@@ -61,7 +62,7 @@ public class VendaService {
                 .allMatch(linhaCarrinho -> {
                     Long idItem = linhaCarrinho.itemDeVenda().id();
                     Integer quantidade = linhaCarrinho.quantidade();
-                    return this.estoque.itemDisponivel(idItem, quantidade);
+                    return this.estoque.possuiEstoque(idItem, quantidade);
                 });
     }
 }

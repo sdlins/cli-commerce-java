@@ -15,8 +15,13 @@ public class ControleDeEstoqueFakeAdapter implements ControleDeEstoqueI {
     }
 
     @Override
-    public boolean itemDisponivel(long id, int quantidade) {
-        return this.estoque.itemDisponivel(id, quantidade);
+    public boolean possuiEstoque(long id, int quantidade) {
+        return this.estoque.possuiEstoque(id, quantidade);
+    }
+
+    @Override
+    public int quantidadeNoEstoque(long id) {
+        return this.estoque.quantidadeNoEstoque(id);
     }
 
     @Override
